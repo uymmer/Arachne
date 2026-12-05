@@ -36,7 +36,22 @@
         "Name": "诱惑",
         "File": "exp_seductive.exp3.json"
       }
-    ]
+    ],
+    "Motions": {
+      "Idle": [
+        {
+          "File": "motion_idle.motion3.json"
+        },
+        {
+          "File": "motion_idle_sway.motion3.json"
+        }
+      ],
+      "TapBody": [
+        {
+          "File": "motion_tap_body.motion3.json"
+        }
+      ]
+    }
   },
   "Groups": [
     {
@@ -55,5 +70,14 @@
       ]
     }
   ],
-  "HitAreas": []
+  "HitAreas": [
+    {
+      "Name": "Head",
+      "Id": "Face"
+    },
+    {
+      "Name": "Body",
+      "Id": "Body"
+    }
+  ]
 }
