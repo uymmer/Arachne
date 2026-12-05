@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>Arachne Live2D Test 2</title>
+<style>body{margin:0;font-family:sans-serif;background:#87ceeb} #log{position:fixed;left:0;bottom:0;background:#fff;color:#000;font-size:12px;padding:4px;max-width:90vw;z-index:10000} .box{margin:10px;padding:10px;border:1px solid #888;background:#fff}</style>
+</head>
+<body>
+<h2>Arachne Live2D 测试页 2（贴图检查）</h2>
+<div class="box"><b>贴图直接画到 2D canvas（应为角色图）</b><br><canvas id="tex2d" width="256" height="256"></canvas></div>
+<div class="box"><b>Live2D 画布（右下角 320x480）</b></div>
+<div id="log">loading...</div>
+<script src="https://cubism.live2d.com/sdk-web/cubismcore/live2dcubismcore.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/pixi.js@7.4.2/dist/pixi.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/pixi-live2d-display@0.4.0/dist/index.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/pixi-live2d-display@0.4.0/dist/cubism4.min.js"></script>
+<script>
+function log(m){ var d=document.getElementById('log'); d.textContent = d.textContent + ' | ' + m; }
+window.addEventListener('error', function(e){ log('ERR:' + (e.message || e.type)); });
+// 贴图 2D 检查
+var img = new Image();
+img.crossOrigin = 'anonymous';
+img.onload = function(){
+  var c = document.getElementById('tex2d').getContext('2d');
+  c.drawImage(img, 0, 0, 256, 256);
+  log('tex img loaded ' + img.naturalWidth + 'x' + img.naturalHeight);
+};
+img.onerror = function(){ log('tex img FAILED'); };
+img.src = 'https://cdn.jsdelivr.net/gh/uymmer/Arachne@main/Arachne.2048/texture_00.png';
+function startKanban() {
+  if (!document.body) { setTimeout(startKanban, 200); return; }
+  log('script ran');
+  var app = new PIXI.Application({ autoStart: true, background: 0xff0000, backgroundAlpha: 1, width: 320, height: 480 });
+  log('renderer type=' + app.renderer.type + ' gl=' + !!app.renderer.gl);
+  app.view.style.cssText = 'position:fixed;right:0;bottom:0;width:320px;height:480px;z-index:9999;pointer-events:auto;';
+  document.body.appendChild(app.view);
+  PIXI.live2d.Live2DModel.from('https://cdn.jsdelivr.net/gh/uymmer/Arachne@main/Arachne.model3.json', { autoInteract: true, crossOrigin: 'anonymous' }).then(function(model) {
+    var s = 470 / model.height;
+    model.scale.set(s);
+    model.x = 160 - model.width / 2;
+    model.y = 480 - model.height;
+    app.stage.addChild(model);
+    var t = model.textures && model.textures[0];
+    log('MODEL LOADED scale=' + s.toFixed(1) + ' w=' + Math.round(model.width) + ' h=' + Math.round(model.height) + ' tex=' + (t ? (t.baseTexture.valid + ' ' + t.width + 'x' + t.height) : 'none'));
+    try { log('drawables=' + model.internalModel.coreModel.getDrawableCount()); } catch(e){ log('drawable count err:' + e.message); }
+  }).catch(function(err) { log('MODEL FAIL:' + (err && err.message ? err.message : err)); });
+}
+if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', startKanban); } else { startKanban(); }
+</script>
+</body>
+</html>
