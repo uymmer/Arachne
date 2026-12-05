@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>Arachne 像素诊断</title>
+<style>
+  body{margin:0;font-family:sans-serif;background:#87ceeb;min-height:100vh}
+  h2{margin:10px}
+  #log{position:fixed;left:0;top:120px;width:70vw;max-height:60vh;overflow:auto;background:#fff;color:#000;font-size:12px;padding:6px;z-index:100000;white-space:pre-wrap;word-break:break-all}
+  #live2d{position:fixed;right:0;bottom:0;width:300px;height:300px}
+</style>
+</head>
+<body>
+<h2>像素诊断（左框日志）</h2>
+<div id="log">log start
+</div>
+<canvas id="live2d" width="300" height="300"></canvas>
+<script type="module">
+const box = document.getElementById('log');
+function log(s){ box.textContent += s + '\n'; }
+window.addEventListener('error', e => log('[window.onerror] ' + e.message));
+window.addEventListener('unhandledrejection', e => log('[unhandledrejection] ' + String(e.reason)));
+
+const OriginalImage = window.Image;
+window.Image = function(...args) {
+  const img = new OriginalImage(...args);
+  img.crossOrigin = "anonymous";
+  return img;
+};
+window.Image.prototype = OriginalImage.prototype;
+
+await new Promise((resolve, reject) => {
+  const s = document.createElement('script');
+  s.src = 'https://cubism.live2d.com/sdk-web/cubismcore/live2dcubismcore.min.js';
+  s.onload = resolve; s.onerror = reject;
+  document.head.appendChild(s);
+});
+log('Core loaded');
+
+import { AppDelegate } from 'https://fastly.jsdelivr.net/npm/live2d-widgets@1.0.1/dist/chunk/index2.js';
+const app = new AppDelegate();
+app.initialize();
+app.changeModel('https://cdn.jsdelivr.net/gh/uymmer/Arachne@main/Arachne.model3.json');
+app.run();
+log('AppDelegate started');
+
+function fmt(arr){ return Array.from(arr).map(v => Math.round(v*1000)/1000).join(','); }
+
+let n = 0;
+setInterval(() => {
+  n++;
+  try {
+    const sub = app.subdelegates.at(0);
+    const mgr = sub.getLive2DManager();
+    const m = mgr._models.at(0);
+    if (m._state !== 22) { log(`[t+${n}s] state=${m._state} not ready`); return; }
+    // 模型矩阵 / 视图矩阵 / 画布逻辑尺寸
+    log(`[t+${n}s] modelMatrix=[${fmt(m._modelMatrix.getArray())}] canvasW=${m.getModel().getCanvasWidth()} canvasH=${m.getModel().getCanvasHeight()}`);
+    // 第 0 个 drawable 的顶点范围与透明度（Core 原生 API）
+    const mdl = m._model;
+    const cnt = mdl.getDrawableCount();
+    let minX=1e9,maxX=-1e9,minY=1e9,maxY=-1e9;
+    const pos = mdl.getDrawableVertexPositions(0);
+    for (let i=0;i<pos.length;i+=2){ minX=Math.min(minX,pos[i]); maxX=Math.max(maxX,pos[i]); minY=Math.min(minY,pos[i+1]); maxY=Math.max(maxY,pos[i+1]); }
+    log(`[t+${n}s] drawables=${cnt} d0 opacity=${mdl.getDrawableOpacity(0)} verts x[${Math.round(minX*1000)/1000},${Math.round(maxX*1000)/1000}] y[${Math.round(minY*1000)/1000},${Math.round(maxY*1000)/1000}]`);
+    // 手动渲染一帧后立即读像素
+    sub.update();
+    const gl = sub.getGlManager().getGl();
+    const px = new Uint8Array(300*300*4);
+    gl.readPixels(0, 0, 300, 300, gl.RGBA, gl.UNSIGNED_BYTE, px);
+    let nonZero = 0, maxV = 0, sumR = 0;
+    for (let i=0;i<px.length;i+=4){ const a=px[i+3]; if (px[i]>10||px[i+1]>10||px[i+2]>10||a>10) nonZero++; maxV=Math.max(maxV,px[i],px[i+1],px[i+2],a); sumR+=px[i]; }
+    log(`[t+${n}s] PIXELS nonzero=${nonZero}/90000 max=${maxV} sumR=${sumR}`);
+  } catch(e) { log('[t+' + n + 's] poll error: ' + e.message); }
+}, 2000);
+</script>
+</body>
+</html>
