@@ -1,0 +1,49 @@
+{
+  "Version": 3,
+  "Type": "Live2D Expression",
+  "Name": "诱惑",
+  "FadeInTime": 0.2,
+  "FadeOutTime": 0.2,
+  "Parameters": [
+    {
+      "Id": "ParamEyeLOpen",
+      "Value": -0.5,
+      "Blend": "Add"
+    },
+    {
+      "Id": "ParamEyeROpen",
+      "Value": -0.5,
+      "Blend": "Add"
+    },
+    {
+      "Id": "ParamEyeSmile",
+      "Value": 0.4,
+      "Blend": "Add"
+    },
+    {
+      "Id": "ParamMouthForm",
+      "Value": -0.6,
+      "Blend": "Add"
+    },
+    {
+      "Id": "ParamMouthOpenY",
+      "Value": 0.2,
+      "Blend": "Add"
+    },
+    {
+      "Id": "ParamBrowLY",
+      "Value": 0.2,
+      "Blend": "Add"
+    },
+    {
+      "Id": "ParamBrowRY",
+      "Value": 0.2,
+      "Blend": "Add"
+    },
+    {
+      "Id": "ParamEyeBallY",
+      "Value": 0.1,
+      "Blend": "Add"
+    }
+  ]
+}
