@@ -10,6 +10,8 @@
      注意：left 不加 !important，否则会盖住拖动代码设置的 inline left，
      导致只能上下拖、不能左右拖；用 #waifu.waifu-active 提高优先级即可 */
   #waifu.waifu-active { left: auto; right: 0; z-index: 9999; transform: none !important; }
+  /* 整体放大一点：画布 300px -> 360px，模型跟着等比放大 */
+  #live2d { width: 360px !important; height: 360px !important; }
   /* 修复关闭后无法召回：waifu-hidden 原本是 display:none，会让 WebGL 画布尺寸归零、
      上下文丢失，模型再也画不出来；改成 visibility:hidden 保留布局尺寸，画布一直活着 */
   #waifu.waifu-hidden { display: block !important; visibility: hidden !important; }
