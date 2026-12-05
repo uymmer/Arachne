@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>Arachne Widget Debug</title>
+<style>
+  body{margin:0;font-family:sans-serif;background:#87ceeb;min-height:100vh}
+  h2{margin:10px}
+  #log{position:fixed;left:0;top:120px;width:70vw;max-height:60vh;overflow:auto;background:#fff;color:#000;font-size:11px;padding:6px;z-index:100000;white-space:pre-wrap;word-break:break-all}
+  #waifu { left: auto !important; right: 0; z-index: 9999; }
+  #waifu-toggle { left: auto !important; right: 0; margin-left: 0 !important; margin-right: -100px; }
+  #waifu-toggle.waifu-toggle-active { margin-right: -50px; }
+  #waifu-toggle.waifu-toggle-active:hover { margin-right: -30px; }
+  #waifu-tool { right: auto !important; left: -10px; }
+</style>
+</head>
+<body>
+<h2>Arachne Widget 调试点（日志会显示在左边的白框里）</h2>
+<div id="log">log start
+</div>
+<script>
+// 把 console 输出也写进页面
+(function(){
+  var box = document.getElementById('log');
+  function push(tag, args){
+    var s = '[' + tag + '] ' + Array.prototype.map.call(args, function(a){
+      try { return typeof a === 'string' ? a : JSON.stringify(a); } catch(e){ return String(a); }
+    }).join(' ');
+    box.textContent += s.slice(0, 500) + '\n';
+  }
+  ['log','info','warn','error','trace','debug'].forEach(function(m){
+    var orig = console[m].bind(console);
+    console[m] = function(){ push(m, arguments); orig.apply(console, arguments); };
+  });
+  window.addEventListener('error', function(e){ push('window.onerror', [e.message, e.filename, e.lineno]); });
+  window.addEventListener('unhandledrejection', function(e){ push('unhandledrejection', [String(e.reason)]); });
+})();
+
+(function(){
+  const OriginalImage = window.Image;
+  window.Image = function(...args) {
+    const img = new OriginalImage(...args);
+    img.crossOrigin = "anonymous";
+    return img;
+  };
+  window.Image.prototype = OriginalImage.prototype;
+
+  function loadExternalResource(url, type) {
+    return new Promise((resolve, reject) => {
+      let tag;
+      if (type === 'css') {
+        tag = document.createElement('link');
+        tag.rel = 'stylesheet';
+        tag.href = url;
+      } else if (type === 'js') {
+        tag = document.createElement('script');
+        tag.type = 'module';
+        tag.src = url;
+      }
+      if (tag) {
+        tag.onload = () => resolve(url);
+        tag.onerror = () => reject(url);
+        document.head.appendChild(tag);
+      }
+    });
+  }
+
+  (async () => {
+    const live2d_path = 'https://fastly.jsdelivr.net/npm/live2d-widgets@1.0.1/dist/';
+    await Promise.all([
+      loadExternalResource(live2d_path + 'waifu.css', 'css'),
+      loadExternalResource(live2d_path + 'waifu-tips.js', 'js')
+    ]);
+    console.log('widget scripts loaded, calling initWidget');
+    initWidget({
+      waifuPath: 'https://cdn.jsdelivr.net/gh/uymmer/Arachne@main/waifu-tips.json',
+      cubism2Path: live2d_path + 'live2d.min.js',
+      cubism5Path: 'https://cubism.live2d.com/sdk-web/cubismcore/live2dcubismcore.min.js',
+      tools: ['hitokoto', 'asteroids', 'photo', 'info', 'quit'],
+      drag: true,
+      logLevel: 'warn'
+    });
+    console.log('initWidget called');
+    // 20 秒后检查画布状态
+    setTimeout(function(){
+      var c = document.getElementById('live2d');
+      console.log('CHECK canvas=' + (c ? (c.width + 'x' + c.height) : 'MISSING') + ' waifu=' + !!document.getElementById('waifu'));
+      fetch('https://cdn.jsdelivr.net/gh/uymmer/Arachne@main/Arachne.model3.json').then(function(r){ console.log('CHECK model3.json status=' + r.status); });
+      fetch('https://cdn.jsdelivr.net/gh/uymmer/Arachne@main/Arachne.2048/texture_00.png').then(function(r){ console.log('CHECK texture status=' + r.status); });
+    }, 20000);
+  })();
+})();
+</script>
+</body>
+</html>
