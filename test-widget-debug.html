@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>Arachne Widget DEBUG</title>
+<style>
+  body{margin:0;font-family:sans-serif;background:#87ceeb;min-height:100vh}
+  h2{margin:10px}
+  #log{position:fixed;left:10px;top:60px;width:520px;max-height:85vh;overflow:auto;background:#fff;border:1px solid #888;padding:8px;font:12px/1.5 monospace;white-space:pre-wrap;z-index:10000}
+  #waifu.waifu-active { left: auto; right: 0; z-index: 9999; transform: none !important; }
+  #waifu-toggle { left: auto !important; right: 0; margin-left: 0 !important; margin-right: -100px; }
+  #waifu-toggle.waifu-toggle-active { margin-right: -50px; }
+  #waifu-toggle.waifu-toggle-active:hover { margin-right: -30px; }
+  #waifu-tool { right: auto !important; left: -10px; }
+</style>
+</head>
+<body>
+<h2>Arachne Widget 调试点（和 Alist 上同一套配置 + 日志框）</h2>
+<div id="log">log start
+</div>
+<script>
+(function(){
+  var logEl = document.getElementById('log');
+  var t0 = Date.now();
+  function log(msg) {
+    var s = '[t+' + Math.round((Date.now() - t0) / 1000) + 's] ' + msg;
+    logEl.textContent += s + '\n';
+    logEl.scrollTop = logEl.scrollHeight;
+  }
+  // 捕获 console + 全局错误
+  ['log','info','warn','error'].forEach(function(k){
+    var orig = console[k];
+    console[k] = function(){ try { log('console.' + k + ': ' + Array.prototype.slice.call(arguments).join(' ')); } catch(e){} return orig.apply(console, arguments); };
+  });
+  window.addEventListener('error', function(e){ log('window.onerror: ' + e.message + ' @ ' + (e.filename||'') + ':' + (e.lineno||'')); });
+  window.addEventListener('unhandledrejection', function(e){ log('unhandledrejection: ' + (e.reason && (e.reason.message || e.reason))); });
+
+  // 记录所有 fetch（模型、贴图、表情、物理文件都在这里）
+  var origFetch = window.fetch;
+  window.fetch = function(url, opts) {
+    var u = String(url);
+    return origFetch.apply(window, arguments).then(function(res){
+      log('FETCH ' + res.status + ' ' + u);
+      return res;
+    }).catch(function(err){
+      log('FETCH FAILED ' + u + ' :: ' + err);
+      throw err;
+    });
+  };
+
+  // 避免图片资源跨域问题（照抄官方 autoload.js）+ 记录图片加载成败
+  const OriginalImage = window.Image;
+  window.Image = function(...args) {
+    const img = new OriginalImage(...args);
+    img.crossOrigin = "anonymous";
+    img.addEventListener('load', function(){ if (img.src.indexOf('Resources/') < 0) log('IMG OK ' + img.naturalWidth + 'x' + img.naturalHeight + ' ' + img.src); });
+    img.addEventListener('error', function(){ if (img.src.indexOf('Resources/') < 0) log('IMG ERROR ' + img.src); });
+    return img;
+  };
+  window.Image.prototype = OriginalImage.prototype;
+
+  function loadExternalResource(url, type) {
+    return new Promise((resolve, reject) => {
+      let tag;
+      if (type === 'css') {
+        tag = document.createElement('link');
+        tag.rel = 'stylesheet';
+        tag.href = url;
+      } else if (type === 'js') {
+        tag = document.createElement('script');
+        tag.type = 'module';
+        tag.src = url;
+      }
+      if (tag) {
+        tag.onload = () => { log('LOADED ' + url); resolve(url); };
+        tag.onerror = () => { log('LOAD FAILED ' + url); reject(url); };
+        document.head.appendChild(tag);
+      }
+    });
+  }
+
+  function addExpressionButton(tries) {
+    tries = tries || 0;
+    if (document.getElementById('waifu-tool-expression')) return;
+    var tool = document.getElementById('waifu-tool');
+    if (!tool || !document.getElementById('waifu-tool-quit')) {
+      if (tries < 100) setTimeout(function(){ addExpressionButton(tries + 1); }, 300);
+      return;
+    }
+    var btn = document.createElement('span');
+    btn.id = 'waifu-tool-expression';
+    btn.title = '换表情';
+    btn.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><path d="M256 512A256 256 0 1 0 256 0a256 256 0 1 0 0 512zM164.1 325.5C182 346.2 212.6 368 256 368s74-21.8 91.9-42.5c5.8-6.7 15.9-7.4 22.6-1.6s7.4 15.9 1.6 22.6C349.8 372.1 311.1 400 256 400s-93.8-27.9-116.1-53.5c-5.8-6.7-5.1-16.8 1.6-22.6s16.8-5.1 22.6 1.6zM144.4 208a32 32 0 1 1 64 0 32 32 0 1 1 -64 0zm192-32a32 32 0 1 1 0 64 32 32 0 1 1 0-64z"/></svg>';
+    btn.addEventListener('click', function() {
+      try { if (window.__arachneModel) { window.__arachneModel.setRandomExpression(); log('EXPRESSION clicked, setRandomExpression called'); } else { log('EXPRESSION clicked but __arachneModel missing'); } } catch (e) { log('EXPRESSION error: ' + e); }
+    });
+    tool.appendChild(btn);
+    log('BTN expression button added, total buttons=' + tool.children.length);
+  }
+
+  // 每秒记录模型状态（只在变化时记）
+  var lastState = -1, modelSeen = false;
+  setInterval(function(){
+    var m = window.__arachneModel;
+    if (!m) { return; }
+    if (!modelSeen) { modelSeen = true; log('MODEL __arachneModel exists'); }
+    var st = m._state, tc = m._textureCount;
+    if (st !== lastState) { lastState = st; log('MODEL state=' + st + ' texCount=' + tc + ' (22=CompleteSetup)'); }
+  }, 1000);
+  setTimeout(function(){ if (!window.__arachneModel) log('MODEL __arachneModel still missing at t+10s'); }, 10000);
+  setTimeout(function(){ if (!window.__arachneModel) log('MODEL __arachneModel still missing at t+20s'); }, 20000);
+
+  // 程序化拖动自测：模型就绪后模拟一次向左拖动，记录位置变化
+  setTimeout(function(){
+    var m = window.__arachneModel, waifu = document.getElementById('waifu'), cv = document.getElementById('live2d');
+    if (!m || m._state !== 22 || !waifu || !cv) { log('SELFTEST drag skipped (model not ready)'); return; }
+    var r = cv.getBoundingClientRect();
+    var cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+    log('SELFTEST drag: waifu left before=' + waifu.style.left + ' top before=' + waifu.style.top + ' canvas center=(' + Math.round(cx) + ',' + Math.round(cy) + ')');
+    cv.dispatchEvent(new MouseEvent('mousedown', {bubbles: true, cancelable: true, clientX: cx, clientY: cy, button: 0}));
+    document.dispatchEvent(new MouseEvent('mousemove', {bubbles: true, cancelable: true, clientX: cx - 300, clientY: cy}));
+    document.dispatchEvent(new MouseEvent('mouseup', {bubbles: true, cancelable: true, clientX: cx - 300, clientY: cy}));
+    setTimeout(function(){
+      log('SELFTEST drag: waifu left after=' + waifu.style.left + ' top after=' + waifu.style.top);
+    }, 500);
+  }, 15000);
+
+  (async () => {
+    const live2d_path = 'https://fastly.jsdelivr.net/npm/live2d-widgets@1.0.1/dist/';
+    await Promise.all([
+      loadExternalResource(live2d_path + 'waifu.css', 'css'),
+      loadExternalResource('https://cdn.jsdelivr.net/gh/uymmer/Arachne@319a8e3/waifu-tips.js', 'js')
+    ]);
+    log('initWidget calling');
+    initWidget({
+      waifuPath: 'https://cdn.jsdelivr.net/gh/uymmer/Arachne@319a8e3/waifu-tips.json',
+      cubism2Path: live2d_path + 'live2d.min.js',
+      cubism5Path: 'https://cubism.live2d.com/sdk-web/cubismcore/live2dcubismcore.min.js',
+      tools: ['hitokoto', 'asteroids', 'photo', 'info', 'quit'],
+      drag: true,
+      logLevel: 'debug'
+    });
+    log('initWidget called');
+    addExpressionButton();
+  })();
+})();
+</script>
+</body>
+</html>
