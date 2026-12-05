@@ -44,6 +44,14 @@ probe.src = TEX;
 const STATES = ['LoadAssets','LoadModel','WaitLoadModel','LoadExpression','WaitLoadExpression','LoadPhysics','WaitLoadPhysics','LoadPose','WaitLoadPose','SetupEyeBlink','SetupBreath','LoadUserData','WaitLoadUserData','SetupEyeBlinkIds','SetupLipSyncIds','SetupLayout','LoadMotion','WaitLoadMotion','CompleteInitialize','CompleteSetupModel','LoadTexture','WaitLoadTexture','CompleteSetup'];
 
 import { AppDelegate } from 'https://fastly.jsdelivr.net/npm/live2d-widgets@1.0.1/dist/chunk/index2.js';
+// 先加载 Cubism Core（widget 流程里 loadLive2D 也是先加载它再 import chunk）
+await new Promise((resolve, reject) => {
+  const s = document.createElement('script');
+  s.src = 'https://cubism.live2d.com/sdk-web/cubismcore/live2dcubismcore.min.js';
+  s.onload = resolve; s.onerror = reject;
+  document.head.appendChild(s);
+});
+log('Cubism Core loaded, Live2DCubismCore=' + (typeof Live2DCubismCore));
 const app = new AppDelegate();
 app.initialize();
 app.changeModel('https://cdn.jsdelivr.net/gh/uymmer/Arachne@main/Arachne.model3.json');
