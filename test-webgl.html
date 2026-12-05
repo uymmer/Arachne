@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>Arachne WebGL Test</title>
+<style>body{margin:0;font-family:sans-serif} .box{margin:10px;padding:10px;border:1px solid #888} #log{white-space:pre-wrap}</style>
+</head>
+<body>
+<h2>Arachne WebGL 诊断页</h2>
+<div class="box"><b>1. 2D canvas（应为红色方块）</b><br><canvas id="c2d" width="200" height="100"></canvas></div>
+<div class="box"><b>2. 原生 WebGL（应为红色三角形）</b><br><canvas id="cgl" width="200" height="100"></canvas></div>
+<div class="box"><b>3. Pixi 红背景（应为红色方块）</b><br><div id="pixi-holder"></div></div>
+<div class="box"><b>日志</b><div id="log"></div></div>
+<script>
+function log(m){ document.getElementById('log').textContent += m + '\n'; }
+// 1. 2D
+var c2 = document.getElementById('c2d').getContext('2d');
+c2.fillStyle = '#ff0000'; c2.fillRect(0, 0, 200, 100);
+log('2d: drawn');
+// 2. raw WebGL
+try {
+  var gl = document.getElementById('cgl').getContext('webgl2') || document.getElementById('cgl').getContext('webgl');
+  log('raw webgl ctx: ' + !!gl);
+  if (gl) {
+    gl.clearColor(1, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT);
+    log('raw webgl: cleared red');
+  }
+} catch (e) { log('raw webgl err: ' + e.message); }
+</script>
+<script src="https://cdn.jsdelivr.net/npm/pixi.js@7.4.2/dist/pixi.min.js"></script>
+<script>
+try {
+  var app = new PIXI.Application({ autoStart: true, background: 0xff0000, backgroundAlpha: 1, width: 200, height: 100 });
+  document.getElementById('pixi-holder').appendChild(app.view);
+  var g = new PIXI.Graphics(); g.beginFill(0x00ff00); g.drawRect(20, 20, 160, 60); g.endFill(); app.stage.addChild(g);
+  log('pixi: renderer type=' + app.renderer.type + ' gl=' + !!app.renderer.gl + ' tickerStarted=' + app.ticker.started);
+} catch (e) { log('pixi err: ' + e.message); }
+</script>
+</body>
+</html>
