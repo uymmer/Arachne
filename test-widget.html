@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>Arachne Widget Test</title>
+<style>
+  body{margin:0;font-family:sans-serif;background:#87ceeb;min-height:100vh}
+  h2{margin:10px}
+  /* 移到右下角 + 置顶（和 Alist 上用的同一套覆盖样式） */
+  #waifu { left: auto !important; right: 0; z-index: 9999; }
+  #waifu-toggle { left: auto !important; right: 0; margin-left: 0 !important; margin-right: -100px; }
+  #waifu-toggle.waifu-toggle-active { margin-right: -50px; }
+  #waifu-toggle.waifu-toggle-active:hover { margin-right: -30px; }
+  #waifu-tool { right: auto !important; left: -10px; }
+</style>
+</head>
+<body>
+<h2>Arachne Widget 测试页（和 Alist 上同一套配置）</h2>
+<p>右下角应出现 Arachne，带对话气泡和工具按钮；鼠标悬停她身上应出现按钮列。</p>
+<script>
+(function(){
+  // 避免图片资源跨域问题（照抄官方 autoload.js）
+  const OriginalImage = window.Image;
+  window.Image = function(...args) {
+    const img = new OriginalImage(...args);
+    img.crossOrigin = "anonymous";
+    return img;
+  };
+  window.Image.prototype = OriginalImage.prototype;
+
+  function loadExternalResource(url, type) {
+    return new Promise((resolve, reject) => {
+      let tag;
+      if (type === 'css') {
+        tag = document.createElement('link');
+        tag.rel = 'stylesheet';
+        tag.href = url;
+      } else if (type === 'js') {
+        tag = document.createElement('script');
+        tag.type = 'module';
+        tag.src = url;
+      }
+      if (tag) {
+        tag.onload = () => resolve(url);
+        tag.onerror = () => reject(url);
+        document.head.appendChild(tag);
+      }
+    });
+  }
+
+  (async () => {
+    const live2d_path = 'https://fastly.jsdelivr.net/npm/live2d-widgets@1.0.1/dist/';
+    await Promise.all([
+      loadExternalResource(live2d_path + 'waifu.css', 'css'),
+      loadExternalResource(live2d_path + 'waifu-tips.js', 'js')
+    ]);
+    initWidget({
+      waifuPath: 'https://cdn.jsdelivr.net/gh/uymmer/Arachne@main/waifu-tips.json',
+      cubism2Path: live2d_path + 'live2d.min.js',
+      cubism5Path: 'https://cubism.live2d.com/sdk-web/cubismcore/live2dcubismcore.min.js',
+      tools: ['hitokoto', 'asteroids', 'photo', 'info', 'quit'],
+      drag: true,
+      logLevel: 'warn'
+    });
+  })();
+})();
+</script>
+</body>
+</html>
