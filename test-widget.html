@@ -10,9 +10,15 @@
      注意：left 不加 !important，否则会盖住拖动代码设置的 inline left，
      导致只能上下拖、不能左右拖；用 #waifu.waifu-active 提高优先级即可 */
   #waifu.waifu-active { left: auto; right: 0; z-index: 9999; transform: none !important; }
-  #waifu-toggle { left: auto !important; right: 0; margin-left: 0 !important; margin-right: -100px; }
-  #waifu-toggle.waifu-toggle-active { margin-right: -50px; }
-  #waifu-toggle.waifu-toggle-active:hover { margin-right: -30px; }
+  /* 修复关闭后无法召回：waifu-hidden 原本是 display:none，会让 WebGL 画布尺寸归零、
+     上下文丢失，模型再也画不出来；改成 visibility:hidden 保留布局尺寸，画布一直活着 */
+  #waifu.waifu-hidden { display: block !important; visibility: hidden !important; }
+  /* 召回按钮：原本是右边缘只露 10px 的小细条，根本找不到；改成右下角看得见的 pill */
+  #waifu-toggle { left: auto !important; right: 0; margin-left: 0 !important; margin-right: -200px; bottom: 24px !important; width: auto !important; writing-mode: horizontal-tb !important; padding: 10px 14px !important; font-size: 14px !important; border-radius: 20px 0 0 20px !important; }
+  #waifu-toggle.waifu-toggle-active { margin-right: 0 !important; }
+  #waifu-toggle.waifu-toggle-active:hover { margin-right: 0 !important; }
+  #waifu-toggle svg { height: 18px; width: auto; vertical-align: middle; }
+  #waifu-toggle::after { content: "召唤 Arachne"; margin-left: 6px; }
   #waifu-tool { right: auto !important; left: -10px; }
 </style>
 </head>
