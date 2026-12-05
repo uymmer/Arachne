@@ -113,6 +113,14 @@
         log('MOTION loaded=' + m._motionCount + '/' + m._allMotionCount + ' managerFinished=' + fin);
       }
     } catch (e) { if (!motionLogged) { motionLogged = true; log('MOTION probe error: ' + e); } }
+    // 直接读实时参数值：[0]AngleX [1]AngleY [2]AngleZ [15]BodyX [16]BodyZ [17]Breath
+    try {
+      var gm = m.getModel && m.getModel();
+      if (gm && st === 22) {
+        var p = function(i){ return gm.getParameterValueByIndex(i).toFixed(2); };
+        log('PARAMS AngX=' + p(0) + ' AngY=' + p(1) + ' AngZ=' + p(2) + ' BodyX=' + p(15) + ' BodyZ=' + p(16) + ' Breath=' + p(17));
+      }
+    } catch (e) { if (!motionLogged) { motionLogged = true; log('PARAMS probe error: ' + e); } }
   }, 2000);
   setTimeout(function(){ if (!window.__arachneModel) log('MODEL __arachneModel still missing at t+10s'); }, 10000);
   setTimeout(function(){ if (!window.__arachneModel) log('MODEL __arachneModel still missing at t+20s'); }, 20000);
