@@ -98,15 +98,22 @@
     log('BTN expression button added, total buttons=' + tool.children.length);
   }
 
-  // 每秒记录模型状态（只在变化时记）
-  var lastState = -1, modelSeen = false;
+  // 每秒记录模型状态（只在变化时记）；另每 2 秒记录动作加载与播放情况
+  var lastState = -1, modelSeen = false, motionLogged = false;
   setInterval(function(){
     var m = window.__arachneModel;
     if (!m) { return; }
     if (!modelSeen) { modelSeen = true; log('MODEL __arachneModel exists'); }
     var st = m._state, tc = m._textureCount;
     if (st !== lastState) { lastState = st; log('MODEL state=' + st + ' texCount=' + tc + ' (22=CompleteSetup)'); }
-  }, 1000);
+    try {
+      var mm = m._motionManager;
+      if (mm && st === 22) {
+        var fin = (typeof mm.isFinished === 'function') ? mm.isFinished() : '?';
+        log('MOTION loaded=' + m._motionCount + '/' + m._allMotionCount + ' managerFinished=' + fin);
+      }
+    } catch (e) { if (!motionLogged) { motionLogged = true; log('MOTION probe error: ' + e); } }
+  }, 2000);
   setTimeout(function(){ if (!window.__arachneModel) log('MODEL __arachneModel still missing at t+10s'); }, 10000);
   setTimeout(function(){ if (!window.__arachneModel) log('MODEL __arachneModel still missing at t+20s'); }, 20000);
 
@@ -133,7 +140,7 @@
     ]);
     log('initWidget calling');
     initWidget({
-      waifuPath: 'https://cdn.jsdelivr.net/gh/uymmer/Arachne@6f15051/waifu-tips.json',
+      waifuPath: 'https://cdn.jsdelivr.net/gh/uymmer/Arachne@19b18a5/waifu-tips.json',
       cubism2Path: live2d_path + 'live2d.min.js',
       cubism5Path: 'https://cubism.live2d.com/sdk-web/cubismcore/live2dcubismcore.min.js',
       tools: ['hitokoto', 'asteroids', 'photo', 'info', 'quit'],
