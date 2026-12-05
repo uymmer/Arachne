@@ -6,8 +6,10 @@
 <style>
   body{margin:0;font-family:sans-serif;background:#87ceeb;min-height:100vh}
   h2{margin:10px}
-  /* 移到右下角 + 置顶（和 Alist 上用的同一套覆盖样式） */
-  #waifu { left: auto !important; right: 0; z-index: 9999; }
+  /* 移到右下角 + 置顶（和 Alist 上用的同一套覆盖样式）
+     注意：left 不加 !important，否则会盖住拖动代码设置的 inline left，
+     导致只能上下拖、不能左右拖；用 #waifu.waifu-active 提高优先级即可 */
+  #waifu.waifu-active { left: auto; right: 0; z-index: 9999; transform: none !important; }
   #waifu-toggle { left: auto !important; right: 0; margin-left: 0 !important; margin-right: -100px; }
   #waifu-toggle.waifu-toggle-active { margin-right: -50px; }
   #waifu-toggle.waifu-toggle-active:hover { margin-right: -30px; }
@@ -48,20 +50,43 @@
     });
   }
 
+  // 换表情按钮：等小部件自带的按钮列建好后再追加一个笑脸按钮，
+  // 点击调用 fork 版 chunk 暴露的 window.__arachneModel.setRandomExpression()
+  function addExpressionButton(tries) {
+    tries = tries || 0;
+    if (document.getElementById('waifu-tool-expression')) return;
+    var tool = document.getElementById('waifu-tool');
+    if (!tool || !document.getElementById('waifu-tool-quit')) {
+      if (tries < 100) setTimeout(function(){ addExpressionButton(tries + 1); }, 300);
+      return;
+    }
+    var btn = document.createElement('span');
+    btn.id = 'waifu-tool-expression';
+    btn.title = '换表情';
+    btn.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!-- Font Awesome Free 6.7.2 face-smile, CC BY 4.0 --><path d="M256 512A256 256 0 1 0 256 0a256 256 0 1 0 0 512zM164.1 325.5C182 346.2 212.6 368 256 368s74-21.8 91.9-42.5c5.8-6.7 15.9-7.4 22.6-1.6s7.4 15.9 1.6 22.6C349.8 372.1 311.1 400 256 400s-93.8-27.9-116.1-53.5c-5.8-6.7-5.1-16.8 1.6-22.6s16.8-5.1 22.6 1.6zM144.4 208a32 32 0 1 1 64 0 32 32 0 1 1 -64 0zm192-32a32 32 0 1 1 0 64 32 32 0 1 1 0-64z"/></svg>';
+    btn.addEventListener('click', function() {
+      try { if (window.__arachneModel) window.__arachneModel.setRandomExpression(); } catch (e) {}
+    });
+    tool.appendChild(btn);
+  }
+
   (async () => {
     const live2d_path = 'https://fastly.jsdelivr.net/npm/live2d-widgets@1.0.1/dist/';
     await Promise.all([
       loadExternalResource(live2d_path + 'waifu.css', 'css'),
-      loadExternalResource(live2d_path + 'waifu-tips.js', 'js')
+      // fork 版 waifu-tips.js（改过：chunk 走同仓库根目录的 index2.js；
+      // index2.js 改过：跟头幅度压到 0.4 倍、暴露 window.__arachneModel）
+      loadExternalResource('https://cdn.jsdelivr.net/gh/uymmer/Arachne@319a8e3/waifu-tips.js', 'js')
     ]);
     initWidget({
-      waifuPath: 'https://cdn.jsdelivr.net/gh/uymmer/Arachne@1d0636c/waifu-tips.json',
+      waifuPath: 'https://cdn.jsdelivr.net/gh/uymmer/Arachne@319a8e3/waifu-tips.json',
       cubism2Path: live2d_path + 'live2d.min.js',
       cubism5Path: 'https://cubism.live2d.com/sdk-web/cubismcore/live2dcubismcore.min.js',
       tools: ['hitokoto', 'asteroids', 'photo', 'info', 'quit'],
       drag: true,
       logLevel: 'warn'
     });
+    addExpressionButton();
   })();
 })();
 </script>
