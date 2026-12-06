@@ -113,6 +113,30 @@
         log('MOTION loaded=' + m._motionCount + '/' + m._allMotionCount + ' managerFinished=' + fin);
       }
     } catch (e) { if (!motionLogged) { motionLogged = true; log('MOTION probe error: ' + e); } }
+    // 表情诊断：模型就绪后只做一次——读表情列表数量/名字，直接调 setExpression('shy')，再读关键参数看有没有变化
+    try {
+      var em = m._expressionManager;
+      if (st === 22 && !window.__exprProbed) {
+        window.__exprProbed = true;
+        var exps = m._expressions;
+        var n = 0, names = [];
+        try { if (exps && typeof exps.getSize === 'function') { n = exps.getSize(); for (var i = 0; i < n; i++) { var e = exps.at(i); names.push(e && e._name ? e._name : ('idx' + i)); } } } catch (e2) { log('EXPR count probe error: ' + e2); }
+        log('EXPR loaded count=' + n + ' names=[' + names.join(',') + '] exprManager=' + (em ? 'yes' : 'no'));
+        try {
+          var gm2 = m.getModel && m.getModel();
+          var before = gm2 ? ('AngY=' + gm2.getParameterValueByIndex(1).toFixed(2) + ' EyeSmile=' + gm2.getParameterValueByIndex(14).toFixed(2)) : '?';
+          log('EXPR before setExpression(shy): ' + before);
+          if (typeof m.setExpression === 'function') { m.setExpression('shy'); log('EXPR setExpression(shy) called'); }
+          setTimeout(function(){
+            try {
+              var g3 = m.getModel && m.getModel();
+              var after = g3 ? ('AngY=' + g3.getParameterValueByIndex(1).toFixed(2) + ' EyeSmile=' + g3.getParameterValueByIndex(14).toFixed(2) + ' EyeLOpen=' + g3.getParameterValueByIndex(3).toFixed(2)) : '?';
+              log('EXPR 0.5s after setExpression(shy): ' + after);
+            } catch (e3) { log('EXPR after probe error: ' + e3); }
+          }, 500);
+        } catch (e4) { log('EXPR setExpression error: ' + e4); }
+      }
+    } catch (e) { if (!motionLogged) { motionLogged = true; log('EXPR probe error: ' + e); } }
     // 直接读实时参数值：[0]AngleX [1]AngleY [2]AngleZ [15]BodyX [16]BodyZ [17]Breath
     try {
       var gm = m.getModel && m.getModel();
@@ -144,11 +168,11 @@
     const live2d_path = 'https://fastly.jsdelivr.net/npm/live2d-widgets@1.0.1/dist/';
     await Promise.all([
       loadExternalResource(live2d_path + 'waifu.css', 'css'),
-      loadExternalResource('https://cdn.jsdelivr.net/gh/uymmer/Arachne@6f15051/waifu-tips.js', 'js')
+      loadExternalResource('https://cdn.jsdelivr.net/gh/uymmer/Arachne@667081e/waifu-tips.js', 'js')
     ]);
     log('initWidget calling');
     initWidget({
-      waifuPath: 'https://cdn.jsdelivr.net/gh/uymmer/Arachne@3e786b5/waifu-tips.json',
+      waifuPath: 'https://cdn.jsdelivr.net/gh/uymmer/Arachne@88dcf13/waifu-tips.json',
       cubism2Path: live2d_path + 'live2d.min.js',
       cubism5Path: 'https://cubism.live2d.com/sdk-web/cubismcore/live2dcubismcore.min.js',
       tools: ['hitokoto', 'asteroids', 'photo', 'info', 'quit'],
