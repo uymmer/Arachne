@@ -160,7 +160,8 @@
   setTimeout(function(){ if (!window.__arachneModel) log('MODEL __arachneModel still missing at t+10s'); }, 10000);
   setTimeout(function(){ if (!window.__arachneModel) log('MODEL __arachneModel still missing at t+20s'); }, 20000);
 
-  // 程序化拖动自测：模型就绪后模拟一次向左拖动，记录位置变化
+  // 程序化拖动自测已禁用（2026-12-06：它会在 t+15s 移动模型，导致之后的手动按钮点击坐标失效，干扰表情按钮测试）
+  /*
   setTimeout(function(){
     var m = window.__arachneModel, waifu = document.getElementById('waifu'), cv = document.getElementById('live2d');
     if (!m || m._state !== 22 || !waifu || !cv) { log('SELFTEST drag skipped (model not ready)'); return; }
@@ -174,6 +175,7 @@
       log('SELFTEST drag: waifu left after=' + waifu.style.left + ' top after=' + waifu.style.top);
     }, 500);
   }, 15000);
+  */
 
   (async () => {
     const live2d_path = 'https://fastly.jsdelivr.net/npm/live2d-widgets@1.0.1/dist/';
