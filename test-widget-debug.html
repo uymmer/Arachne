@@ -92,7 +92,7 @@
     btn.title = '换表情';
     btn.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><path d="M256 512A256 256 0 1 0 256 0a256 256 0 1 0 0 512zM164.1 325.5C182 346.2 212.6 368 256 368s74-21.8 91.9-42.5c5.8-6.7 15.9-7.4 22.6-1.6s7.4 15.9 1.6 22.6C349.8 372.1 311.1 400 256 400s-93.8-27.9-116.1-53.5c-5.8-6.7-5.1-16.8 1.6-22.6s16.8-5.1 22.6 1.6zM144.4 208a32 32 0 1 1 64 0 32 32 0 1 1 -64 0zm192-32a32 32 0 1 1 0 64 32 32 0 1 1 0-64z"/></svg>';
     btn.addEventListener('click', function() {
-      try { if (window.__arachneModel) { window.__arachneModel.setRandomExpression(); log('EXPRESSION clicked, setRandomExpression called'); } else { log('EXPRESSION clicked but __arachneModel missing'); } } catch (e) { log('EXPRESSION error: ' + e); }
+      try { if (window.__arachneModel) { window.__arachneModel.startRandomMotion('Expression', 2); log('EXPRESSION clicked, startRandomMotion("Expression", 2) called'); } else { log('EXPRESSION clicked but __arachneModel missing'); } } catch (e) { log('EXPRESSION error: ' + e); }
     });
     tool.appendChild(btn);
     log('BTN expression button added, total buttons=' + tool.children.length);
@@ -122,24 +122,30 @@
         var n = 0, names = [];
         try { if (exps && typeof exps.getSize === 'function') { n = exps.getSize(); for (var i = 0; i < n; i++) { var e = exps.at(i); names.push(e && e._name ? e._name : ('idx' + i)); } } } catch (e2) { log('EXPR count probe error: ' + e2); }
         log('EXPR loaded count=' + n + ' names=[' + names.join(',') + '] exprManager=' + (em ? 'yes' : 'no'));
+        // 动作诊断：读 Expression / TapBody 动作组数量，直接调 startRandomMotion("Expression", 2)，再读关键参数看动作有没有驱动参数
         try {
           var gm2 = m.getModel && m.getModel();
+          var hasSRM = (typeof m.startRandomMotion === 'function');
+          var cntExpr = '?', cntTap = '?';
+          try { if (typeof m.getMotionCount === 'function') { cntExpr = m.getMotionCount('Expression'); cntTap = m.getMotionCount('TapBody'); } } catch (e5) { log('MOTION getMotionCount error: ' + e5); }
+          log('MOTION __arachneModel=' + (m ? 'yes' : 'no') + ' startRandomMotion=' + (hasSRM ? 'function' : 'MISSING') + ' count Expression=' + cntExpr + ' TapBody=' + cntTap);
           var before = gm2 ? ('AngY=' + gm2.getParameterValueByIndex(1).toFixed(2) + ' EyeSmile=' + gm2.getParameterValueByIndex(14).toFixed(2) + ' EyeLOpen=' + gm2.getParameterValueByIndex(3).toFixed(2)) : '?';
-          log('EXPR before setRandomExpression: ' + before);
-          if (typeof m.setRandomExpression === 'function') { m.setRandomExpression(); log('EXPR setRandomExpression() called (same as the smiley button)'); }
+          log('MOTION before startRandomMotion: ' + before);
+          if (hasSRM) { var r = m.startRandomMotion('Expression', 2); log('MOTION startRandomMotion("Expression", 2) called, returned=' + r); }
           var readAfter = function(tag, ms){
             setTimeout(function(){
               try {
                 var g3 = m.getModel && m.getModel();
                 var after = g3 ? ('AngY=' + g3.getParameterValueByIndex(1).toFixed(2) + ' EyeSmile=' + g3.getParameterValueByIndex(14).toFixed(2) + ' EyeLOpen=' + g3.getParameterValueByIndex(3).toFixed(2) + ' BrowLY=' + g3.getParameterValueByIndex(7).toFixed(2) + ' MouthForm=' + g3.getParameterValueByIndex(12).toFixed(2)) : '?';
-                log('EXPR ' + tag + ' after setRandomExpression: ' + after);
-              } catch (e3) { log('EXPR after probe error: ' + e3); }
+                log('MOTION ' + tag + ' after startRandomMotion: ' + after);
+              } catch (e3) { log('MOTION after probe error: ' + e3); }
             }, ms);
           };
           readAfter('0.3s', 300);
           readAfter('0.6s', 600);
           readAfter('1.0s', 1000);
-        } catch (e4) { log('EXPR setExpression error: ' + e4); }
+          readAfter('1.5s', 1500);
+        } catch (e4) { log('MOTION probe error: ' + e4); }
       }
     } catch (e) { if (!motionLogged) { motionLogged = true; log('EXPR probe error: ' + e); } }
     // 直接读实时参数值：[0]AngleX [1]AngleY [2]AngleZ [15]BodyX [16]BodyZ [17]Breath
@@ -177,7 +183,7 @@
     ]);
     log('initWidget calling');
     initWidget({
-      waifuPath: 'https://cdn.jsdelivr.net/gh/uymmer/Arachne@4d658d5/waifu-tips.json',
+      waifuPath: 'https://cdn.jsdelivr.net/gh/uymmer/Arachne@f28841e/waifu-tips.json',
       cubism2Path: live2d_path + 'live2d.min.js',
       cubism5Path: 'https://cubism.live2d.com/sdk-web/cubismcore/live2dcubismcore.min.js',
       tools: ['hitokoto', 'asteroids', 'photo', 'info', 'quit'],
