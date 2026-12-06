@@ -22,6 +22,10 @@
   #waifu-toggle svg { height: 18px; width: auto; vertical-align: middle; }
   #waifu-toggle::after { content: "召唤 Arachne"; margin-left: 6px; }
   #waifu-tool { right: auto !important; left: -10px; }
+  /* 手机上没有 hover，按钮永远不会出现（包括隐藏用的 X），所以触屏设备上按钮一直显示 */
+  @media (hover: none) { #waifu-tool { opacity: 1 !important; } }
+  /* 手机屏幕窄：360px 画布占满整个屏宽，左边的按钮列会被挤出屏幕；改小一点留出位置 */
+  @media (max-width: 600px) { #live2d { width: 240px !important; height: 240px !important; } }
 </style>
 </head>
 <body>
