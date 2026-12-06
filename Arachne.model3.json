@@ -65,6 +65,17 @@
     {
      "File": "motion_exp_seductive.motion3.json"
     }
+   ],
+   "Idle": [
+    {
+     "File": "motion_idle_breath1.motion3.json"
+    },
+    {
+     "File": "motion_idle_breath2.motion3.json"
+    },
+    {
+     "File": "motion_idle_breath3.motion3.json"
+    }
    ]
   }
  },
