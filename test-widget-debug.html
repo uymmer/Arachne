@@ -124,16 +124,21 @@
         log('EXPR loaded count=' + n + ' names=[' + names.join(',') + '] exprManager=' + (em ? 'yes' : 'no'));
         try {
           var gm2 = m.getModel && m.getModel();
-          var before = gm2 ? ('AngY=' + gm2.getParameterValueByIndex(1).toFixed(2) + ' EyeSmile=' + gm2.getParameterValueByIndex(14).toFixed(2)) : '?';
-          log('EXPR before setExpression(shy): ' + before);
-          if (typeof m.setExpression === 'function') { m.setExpression('shy'); log('EXPR setExpression(shy) called'); }
-          setTimeout(function(){
-            try {
-              var g3 = m.getModel && m.getModel();
-              var after = g3 ? ('AngY=' + g3.getParameterValueByIndex(1).toFixed(2) + ' EyeSmile=' + g3.getParameterValueByIndex(14).toFixed(2) + ' EyeLOpen=' + g3.getParameterValueByIndex(3).toFixed(2)) : '?';
-              log('EXPR 0.5s after setExpression(shy): ' + after);
-            } catch (e3) { log('EXPR after probe error: ' + e3); }
-          }, 500);
+          var before = gm2 ? ('AngY=' + gm2.getParameterValueByIndex(1).toFixed(2) + ' EyeSmile=' + gm2.getParameterValueByIndex(14).toFixed(2) + ' EyeLOpen=' + gm2.getParameterValueByIndex(3).toFixed(2)) : '?';
+          log('EXPR before setRandomExpression: ' + before);
+          if (typeof m.setRandomExpression === 'function') { m.setRandomExpression(); log('EXPR setRandomExpression() called (same as the smiley button)'); }
+          var readAfter = function(tag, ms){
+            setTimeout(function(){
+              try {
+                var g3 = m.getModel && m.getModel();
+                var after = g3 ? ('AngY=' + g3.getParameterValueByIndex(1).toFixed(2) + ' EyeSmile=' + g3.getParameterValueByIndex(14).toFixed(2) + ' EyeLOpen=' + g3.getParameterValueByIndex(3).toFixed(2) + ' BrowLY=' + g3.getParameterValueByIndex(7).toFixed(2) + ' MouthForm=' + g3.getParameterValueByIndex(12).toFixed(2)) : '?';
+                log('EXPR ' + tag + ' after setRandomExpression: ' + after);
+              } catch (e3) { log('EXPR after probe error: ' + e3); }
+            }, ms);
+          };
+          readAfter('0.3s', 300);
+          readAfter('0.6s', 600);
+          readAfter('1.0s', 1000);
         } catch (e4) { log('EXPR setExpression error: ' + e4); }
       }
     } catch (e) { if (!motionLogged) { motionLogged = true; log('EXPR probe error: ' + e); } }
