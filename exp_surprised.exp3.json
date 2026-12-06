@@ -1,1 +1,49 @@
-{"FadeInTime":0.3,"FadeOutTime":0.3,"Name":"惊讶","Parameters":[{"Blend":"Add","Id":"ParamBrowLY","Value":1.0},{"Blend":"Add","Id":"ParamBrowRY","Value":1.0},{"Blend":"Add","Id":"ParamBrowLForm","Value":0.8},{"Blend":"Add","Id":"ParamBrowRForm","Value":0.8},{"Blend":"Add","Id":"ParamMouthOpenY","Value":1.0},{"Blend":"Add","Id":"ParamMouthForm","Value":0.0},{"Blend":"Add","Id":"ParamEyeBallY","Value":0.15},{"Blend":"Add","Id":"ParamAngleY","Value":-6.0}],"Type":"Live2D Expression","Version":3}
+{
+  "FadeInTime": 0.3,
+  "FadeOutTime": 2.0,
+  "Name": "惊讶",
+  "Parameters": [
+    {
+      "Blend": "Add",
+      "Id": "ParamBrowLY",
+      "Value": 1.0
+    },
+    {
+      "Blend": "Add",
+      "Id": "ParamBrowRY",
+      "Value": 1.0
+    },
+    {
+      "Blend": "Add",
+      "Id": "ParamBrowLForm",
+      "Value": 0.8
+    },
+    {
+      "Blend": "Add",
+      "Id": "ParamBrowRForm",
+      "Value": 0.8
+    },
+    {
+      "Blend": "Add",
+      "Id": "ParamMouthOpenY",
+      "Value": 1.0
+    },
+    {
+      "Blend": "Add",
+      "Id": "ParamMouthForm",
+      "Value": 0.0
+    },
+    {
+      "Blend": "Add",
+      "Id": "ParamEyeBallY",
+      "Value": 0.15
+    },
+    {
+      "Blend": "Add",
+      "Id": "ParamAngleY",
+      "Value": -6.0
+    }
+  ],
+  "Type": "Live2D Expression",
+  "Version": 3
+}

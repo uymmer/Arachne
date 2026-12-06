@@ -1,1 +1,64 @@
-{"FadeInTime":0.4,"FadeOutTime":0.4,"Name":"委屈","Parameters":[{"Blend":"Add","Id":"ParamBrowLY","Value":0.7},{"Blend":"Add","Id":"ParamBrowRY","Value":0.7},{"Blend":"Add","Id":"ParamBrowLForm","Value":1.0},{"Blend":"Add","Id":"ParamBrowRForm","Value":1.0},{"Blend":"Add","Id":"ParamMouthForm","Value":0.9},{"Blend":"Add","Id":"ParamMouthOpenY","Value":0.15},{"Blend":"Add","Id":"ParamEyeLOpen","Value":-0.25},{"Blend":"Add","Id":"ParamEyeROpen","Value":-0.25},{"Blend":"Add","Id":"ParamEyeBallY","Value":-0.15},{"Blend":"Add","Id":"ParamAngleY","Value":6.0},{"Blend":"Add","Id":"ParamAngleZ","Value":4.0}],"Type":"Live2D Expression","Version":3}
+{
+  "FadeInTime": 0.4,
+  "FadeOutTime": 2.0,
+  "Name": "委屈",
+  "Parameters": [
+    {
+      "Blend": "Add",
+      "Id": "ParamBrowLY",
+      "Value": 0.7
+    },
+    {
+      "Blend": "Add",
+      "Id": "ParamBrowRY",
+      "Value": 0.7
+    },
+    {
+      "Blend": "Add",
+      "Id": "ParamBrowLForm",
+      "Value": 1.0
+    },
+    {
+      "Blend": "Add",
+      "Id": "ParamBrowRForm",
+      "Value": 1.0
+    },
+    {
+      "Blend": "Add",
+      "Id": "ParamMouthForm",
+      "Value": 0.9
+    },
+    {
+      "Blend": "Add",
+      "Id": "ParamMouthOpenY",
+      "Value": 0.15
+    },
+    {
+      "Blend": "Add",
+      "Id": "ParamEyeLOpen",
+      "Value": -0.25
+    },
+    {
+      "Blend": "Add",
+      "Id": "ParamEyeROpen",
+      "Value": -0.25
+    },
+    {
+      "Blend": "Add",
+      "Id": "ParamEyeBallY",
+      "Value": -0.15
+    },
+    {
+      "Blend": "Add",
+      "Id": "ParamAngleY",
+      "Value": 6.0
+    },
+    {
+      "Blend": "Add",
+      "Id": "ParamAngleZ",
+      "Value": 4.0
+    }
+  ],
+  "Type": "Live2D Expression",
+  "Version": 3
+}
