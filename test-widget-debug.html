@@ -119,6 +119,8 @@
         var v = base + (tgt - base) * ks;
         try { core.setParameterValueByIndex(idx, v); } catch (e) {}
       });
+      // 关键：SDK 每帧开头 loadParameters() 会把参数重置回保存值，所以直接改完必须立即 saveParameters()，否则下一帧就被还原，脸永远不变。
+      try { if (typeof core.saveParameters === 'function') { core.saveParameters(); } } catch (e) {}
       if (t < 2.0) { __exprRaf = requestAnimationFrame(frame); } else { __exprRaf = 0; }
     }
     __exprRaf = requestAnimationFrame(frame);
