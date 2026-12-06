@@ -79,31 +79,32 @@
     });
   }
 
-  // 直接参数动画（绕过 .motion3.json 动作文件）：点按钮时直接对模型参数做 2 秒动画（0-0.4s 渐入、0.4-1.6s 保持、1.6-2.0s 回正）。
+  // 直接参数动画（绕过 .motion3.json 动作文件）：用 setParameterValueByIndex（数字下标，经 .moc3 参数顺序 + 调试探针双重确认）做 2 秒动画。
+  // 下标：0 AngleX, 1 AngleY, 2 AngleZ, 3 EyeLOpen, 4 EyeROpen, 6 EyeBallY, 7 BrowLY, 8 BrowRY, 9 BrowLForm, 10 BrowRForm, 11 MouthOpenY, 12 MouthForm, 14 EyeSmile。
   // 目标值取自 motion_exp_*.motion3.json 的峰值（绝对值）；中性值 EyeLOpen/EyeROpen=1.0，其余=0。
-  var EXPR_TARGETS = {
-    smile: {"ParamEyeSmile":1.0,"ParamMouthForm":-1.0,"ParamMouthOpenY":0.35,"ParamBrowLY":0.3,"ParamBrowRY":0.3,"ParamEyeLOpen":0.85,"ParamEyeROpen":0.85,"ParamAngleY":-4.5},
-    shy: {"ParamEyeSmile":0.85,"ParamMouthForm":-0.8,"ParamMouthOpenY":0.05,"ParamBrowLY":-0.5,"ParamBrowRY":-0.5,"ParamEyeLOpen":0.65,"ParamEyeROpen":0.65,"ParamEyeBallY":-0.4,"ParamAngleY":15.0,"ParamAngleX":-12.0,"ParamAngleZ":4.5},
-    angry: {"ParamBrowLY":-1.0,"ParamBrowRY":-1.0,"ParamBrowLForm":-1.0,"ParamBrowRForm":-1.0,"ParamMouthForm":0.5,"ParamMouthOpenY":0.0,"ParamEyeLOpen":0.6,"ParamEyeROpen":0.6,"ParamAngleY":7.5},
-    furious: {"ParamBrowLY":-1.0,"ParamBrowRY":-1.0,"ParamBrowLForm":-1.0,"ParamBrowRForm":-1.0,"ParamMouthForm":0.8,"ParamMouthOpenY":0.6,"ParamEyeLOpen":0.5,"ParamEyeROpen":0.5,"ParamAngleY":9.0,"ParamAngleZ":-4.5},
-    surprised: {"ParamBrowLY":1.0,"ParamBrowRY":1.0,"ParamBrowLForm":0.8,"ParamBrowRForm":0.8,"ParamMouthOpenY":1.0,"ParamMouthForm":0.0,"ParamEyeBallY":0.15,"ParamAngleY":-9.0},
-    sad: {"ParamBrowLY":0.7,"ParamBrowRY":0.7,"ParamBrowLForm":1.0,"ParamBrowRForm":1.0,"ParamMouthForm":0.9,"ParamMouthOpenY":0.15,"ParamEyeLOpen":0.75,"ParamEyeROpen":0.75,"ParamEyeBallY":-0.15,"ParamAngleY":9.0,"ParamAngleZ":6.0},
-    seductive: {"ParamEyeLOpen":0.3,"ParamEyeROpen":0.3,"ParamEyeSmile":0.7,"ParamMouthForm":-0.8,"ParamMouthOpenY":0.25,"ParamBrowLY":0.3,"ParamBrowRY":0.3,"ParamEyeBallY":0.2,"ParamAngleZ":10.0,"ParamAngleX":-9.0,"ParamAngleY":3.0}
+  var EXPR_TARGETS_IDX = {
+    smile: {14:1.0,12:-1.0,11:0.35,7:0.3,8:0.3,3:0.85,4:0.85,1:-4.5},
+    shy: {14:0.85,12:-0.8,11:0.05,7:-0.5,8:-0.5,3:0.65,4:0.65,6:-0.4,1:15.0,0:-12.0,2:4.5},
+    angry: {7:-1.0,8:-1.0,9:-1.0,10:-1.0,12:0.5,11:0.0,3:0.6,4:0.6,1:7.5},
+    furious: {7:-1.0,8:-1.0,9:-1.0,10:-1.0,12:0.8,11:0.6,3:0.5,4:0.5,1:9.0,2:-4.5},
+    surprised: {7:1.0,8:1.0,9:0.8,10:0.8,11:1.0,12:0.0,6:0.15,1:-9.0},
+    sad: {7:0.7,8:0.7,9:1.0,10:1.0,12:0.9,11:0.15,3:0.75,4:0.75,6:-0.15,1:9.0,2:6.0},
+    seductive: {3:0.3,4:0.3,14:0.7,12:-0.8,11:0.25,7:0.3,8:0.3,6:0.2,2:10.0,0:-9.0,1:3.0}
   };
-  var EXPR_NEUTRAL = {"ParamEyeLOpen":1.0,"ParamEyeROpen":1.0,"ParamEyeSmile":0,"ParamMouthForm":0,"ParamMouthOpenY":0,"ParamBrowLY":0,"ParamBrowRY":0,"ParamBrowLForm":0,"ParamBrowRForm":0,"ParamEyeBallY":0,"ParamAngleX":0,"ParamAngleY":0,"ParamAngleZ":0};
+  var EXPR_NEUTRAL_IDX = {3:1.0,4:1.0,14:0,12:0,11:0,7:0,8:0,9:0,10:0,6:0,0:0,1:0,2:0};
   var __exprRaf = 0;
   function playExpressionDirect(name) {
     var m = window.__arachneModel;
     if (!m || typeof m.getModel !== 'function') { return 'no-model'; }
     var core = m.getModel();
-    if (!core || typeof core.setParameterValueById !== 'function') { return 'no-setter'; }
-    var target = EXPR_TARGETS[name];
+    if (!core || typeof core.setParameterValueByIndex !== 'function') { return 'no-setter'; }
+    var target = EXPR_TARGETS_IDX[name];
     if (!target) { return 'no-expr'; }
     if (__exprRaf) { cancelAnimationFrame(__exprRaf); __exprRaf = 0; }
     var t0 = performance.now();
-    var allIds = {};
-    Object.keys(target).forEach(function(k){ allIds[k] = 1; });
-    Object.keys(EXPR_NEUTRAL).forEach(function(k){ allIds[k] = 1; });
+    var allIdx = {};
+    Object.keys(target).forEach(function(k){ allIdx[k] = 1; });
+    Object.keys(EXPR_NEUTRAL_IDX).forEach(function(k){ allIdx[k] = 1; });
     function frame(now) {
       var t = (now - t0) / 1000, k;
       if (t < 0.4) { k = t / 0.4; }
@@ -111,11 +112,12 @@
       else if (t < 2.0) { k = 1 - (t - 1.6) / 0.4; }
       else { k = 0; }
       var ks = k * k * (3 - 2 * k);
-      Object.keys(allIds).forEach(function(id){
-        var tgt = (id in target) ? target[id] : (EXPR_NEUTRAL[id] !== undefined ? EXPR_NEUTRAL[id] : 0);
-        var base = (EXPR_NEUTRAL[id] !== undefined ? EXPR_NEUTRAL[id] : 0);
+      Object.keys(allIdx).forEach(function(idxStr){
+        var idx = parseInt(idxStr, 10);
+        var tgt = (idxStr in target) ? target[idxStr] : (EXPR_NEUTRAL_IDX[idxStr] !== undefined ? EXPR_NEUTRAL_IDX[idxStr] : 0);
+        var base = (EXPR_NEUTRAL_IDX[idxStr] !== undefined ? EXPR_NEUTRAL_IDX[idxStr] : 0);
         var v = base + (tgt - base) * ks;
-        try { core.setParameterValueById(id, v); } catch (e) {}
+        try { core.setParameterValueByIndex(idx, v); } catch (e) {}
       });
       if (t < 2.0) { __exprRaf = requestAnimationFrame(frame); } else { __exprRaf = 0; }
     }
@@ -138,17 +140,19 @@
     btn.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><path d="M256 512A256 256 0 1 0 256 0a256 256 0 1 0 0 512zM164.1 325.5C182 346.2 212.6 368 256 368s74-21.8 91.9-42.5c5.8-6.7 15.9-7.4 22.6-1.6s7.4 15.9 1.6 22.6C349.8 372.1 311.1 400 256 400s-93.8-27.9-116.1-53.5c-5.8-6.7-5.1-16.8 1.6-22.6s16.8-5.1 22.6 1.6zM144.4 208a32 32 0 1 1 64 0 32 32 0 1 1 -64 0zm192-32a32 32 0 1 1 0 64 32 32 0 1 1 0-64z"/></svg>';
     btn.addEventListener('click', function() {
       try {
-        var names = Object.keys(EXPR_TARGETS);
+        var names = Object.keys(EXPR_TARGETS_IDX);
         var pick = names[Math.floor(Math.random() * names.length)];
         var res = playExpressionDirect(pick);
         log('EXPRESSION clicked, playExpressionDirect("' + pick + '") -> ' + res);
-        // 读一次参数确认直接设置是否生效
-        setTimeout(function(){
+        // 立即回读一次（区分“设置没生效”还是“被每帧覆盖”），再在 0.6s 回读一次
+        var readOnce = function(tag){
           try {
             var gm = window.__arachneModel.getModel();
-            log('DIRECT 0.6s params: AngY=' + gm.getParameterValueByIndex(1).toFixed(2) + ' EyeSmile=' + gm.getParameterValueByIndex(14).toFixed(2) + ' EyeLOpen=' + gm.getParameterValueByIndex(3).toFixed(2) + ' BrowLY=' + gm.getParameterValueByIndex(7).toFixed(2) + ' MouthForm=' + gm.getParameterValueByIndex(12).toFixed(2));
+            log('DIRECT ' + tag + ' params: AngY=' + gm.getParameterValueByIndex(1).toFixed(2) + ' EyeSmile=' + gm.getParameterValueByIndex(14).toFixed(2) + ' EyeLOpen=' + gm.getParameterValueByIndex(3).toFixed(2) + ' BrowLY=' + gm.getParameterValueByIndex(7).toFixed(2) + ' MouthForm=' + gm.getParameterValueByIndex(12).toFixed(2));
           } catch (e2) { log('DIRECT read error: ' + e2); }
-        }, 600);
+        };
+        setTimeout(function(){ readOnce('immediate'); }, 50);
+        setTimeout(function(){ readOnce('0.6s'); }, 600);
       } catch (e) { log('EXPRESSION error: ' + e); }
     });
     tool.appendChild(btn);
