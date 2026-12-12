@@ -4,49 +4,49 @@
       "name": "Arachne",
       "message": "蜘蛛女英雄 Arachne，在此守候～",
       "paths": [
-        "https://fastly.jsdelivr.net/gh/uymmer/Arachne@f5a1e80/Arachne.model3.json"
+        "https://fastly.jsdelivr.net/gh/uymmer/Arachne@253e46b/Arachne.model3.json"
       ]
     },
     {
       "name": "女仆 Arachne",
       "message": "女仆 Arachne 为您服务～今天想喝点什么？",
       "paths": [
-        "https://fastly.jsdelivr.net/gh/uymmer/Arachne@f21337a/model-maid/ArachneMaid.model3.json"
+        "https://fastly.jsdelivr.net/gh/uymmer/Arachne@65d8b46/model-maid/ArachneMaid.model3.json"
       ]
     },
     {
       "name": "日常 Arachne",
       "message": "换上日常装的 Arachne，今天也很可爱吧～",
       "paths": [
-        "https://fastly.jsdelivr.net/gh/uymmer/Arachne@5ef67c6/model-casual/Arachne-Casual.model3.json"
+        "https://fastly.jsdelivr.net/gh/uymmer/Arachne@a4ba5bc/model-casual/Arachne-Casual.model3.json"
       ]
     },
     {
       "name": "旗袍 Arachne",
       "message": "旗袍 Arachne，优雅登场～",
       "paths": [
-        "https://fastly.jsdelivr.net/gh/uymmer/Arachne@a7d7454/model-cheongsam/ArachneQipao.model3.json"
+        "https://fastly.jsdelivr.net/gh/uymmer/Arachne@3631f94/model-cheongsam/ArachneQipao.model3.json"
       ]
     },
     {
       "name": "和服 Arachne",
       "message": "和服 Arachne，静候君来～",
       "paths": [
-        "https://fastly.jsdelivr.net/gh/uymmer/Arachne@b2711c3/model-kimono/ArachneKimono.model3.json"
+        "https://fastly.jsdelivr.net/gh/uymmer/Arachne@e881e3e/model-kimono/ArachneKimono.model3.json"
       ]
     },
     {
       "name": "晚礼服 Arachne",
       "message": "晚礼服 Arachne，今晚的星光为你而亮～",
       "paths": [
-        "https://fastly.jsdelivr.net/gh/uymmer/Arachne@0051af9/model-gown/ArachneGown.model3.json"
+        "https://fastly.jsdelivr.net/gh/uymmer/Arachne@34590af/model-gown/ArachneGown.model3.json"
       ]
     },
     {
       "name": "运动装 Arachne",
       "message": "运动装 Arachne，一起动起来～",
       "paths": [
-        "https://fastly.jsdelivr.net/gh/uymmer/Arachne@6bf58a7/model-sport/ArachneSport.model3.json"
+        "https://fastly.jsdelivr.net/gh/uymmer/Arachne@def37dc/model-sport/ArachneSport.model3.json"
       ]
     }
   ],
