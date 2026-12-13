@@ -151,16 +151,16 @@
       "Name": "Neck"
     },
     {
-      "Id": "Body",
-      "Name": "Body"
-    },
-    {
       "Id": "Leg_L",
       "Name": "Leg L"
     },
     {
       "Id": "Leg_R",
       "Name": "Leg R"
+    },
+    {
+      "Id": "Body",
+      "Name": "Body"
     },
     {
       "Id": "Arm_L",
@@ -191,12 +191,20 @@
       "Name": "Eye R Eyeball"
     },
     {
-      "Id": "Eye_L_Eyelid",
-      "Name": "Eye L Eyelid"
+      "Id": "Eye_L_Eyelid_Lower",
+      "Name": "Eye L Eyelid Lower"
     },
     {
-      "Id": "Eye_R_Eyelid",
-      "Name": "Eye R Eyelid"
+      "Id": "Eye_L_Eyelash",
+      "Name": "Eye L Eyelash"
+    },
+    {
+      "Id": "Eye_R_Eyelid_Lower",
+      "Name": "Eye R Eyelid Lower"
+    },
+    {
+      "Id": "Eye_R_Eyelash",
+      "Name": "Eye R Eyelash"
     },
     {
       "Id": "Eyebrow_L",

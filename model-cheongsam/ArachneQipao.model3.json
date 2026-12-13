@@ -3,7 +3,7 @@
  "FileReferences": {
   "Moc": "ArachneQipao.moc3",
   "Textures": [
-   "texture_00.png"
+   "ArachneQipao.2048/texture_00.png"
   ],
   "Physics": "ArachneQipao.physics3.json",
   "DisplayInfo": "ArachneQipao.cdi3.json",
