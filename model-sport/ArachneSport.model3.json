@@ -3,7 +3,7 @@
  "FileReferences": {
   "Moc": "ArachneSport.moc3",
   "Textures": [
-   "texture_00.png"
+   "ArachneSport.2048/texture_00.png"
   ],
   "Physics": "ArachneSport.physics3.json",
   "DisplayInfo": "ArachneSport.cdi3.json",
