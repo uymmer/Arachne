@@ -3,7 +3,7 @@
  "FileReferences": {
   "Moc": "ArachneMaid.moc3",
   "Textures": [
-   "texture_00.png"
+   "ArachneMaid.2048/texture_00.png"
   ],
   "Physics": "ArachneMaid.physics3.json",
   "DisplayInfo": "ArachneMaid.cdi3.json",
