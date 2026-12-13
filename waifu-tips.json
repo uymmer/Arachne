@@ -11,42 +11,42 @@
       "name": "女仆 Arachne",
       "message": "女仆 Arachne 为您服务～今天想喝点什么？",
       "paths": [
-        "https://fastly.jsdelivr.net/gh/uymmer/Arachne@e8e9ff3/model-maid/ArachneMaid.model3.json"
+        "https://fastly.jsdelivr.net/gh/uymmer/Arachne@c5bbc0d/model-maid/ArachneMaid.model3.json"
       ]
     },
     {
       "name": "日常 Arachne",
       "message": "换上日常装的 Arachne，今天也很可爱吧～",
       "paths": [
-        "https://fastly.jsdelivr.net/gh/uymmer/Arachne@9a85587/model-casual/Arachne-Casual.model3.json"
+        "https://fastly.jsdelivr.net/gh/uymmer/Arachne@a497c4a/model-casual/Arachne-Casual.model3.json"
       ]
     },
     {
       "name": "旗袍 Arachne",
       "message": "旗袍 Arachne，优雅登场～",
       "paths": [
-        "https://fastly.jsdelivr.net/gh/uymmer/Arachne@b444808/model-cheongsam/ArachneQipao.model3.json"
+        "https://fastly.jsdelivr.net/gh/uymmer/Arachne@23f6458/model-cheongsam/ArachneQipao.model3.json"
       ]
     },
     {
       "name": "和服 Arachne",
       "message": "和服 Arachne，静候君来～",
       "paths": [
-        "https://fastly.jsdelivr.net/gh/uymmer/Arachne@ea04132/model-kimono/ArachneKimono.model3.json"
+        "https://fastly.jsdelivr.net/gh/uymmer/Arachne@03fa2ea/model-kimono/ArachneKimono.model3.json"
       ]
     },
     {
       "name": "晚礼服 Arachne",
       "message": "晚礼服 Arachne，今晚的星光为你而亮～",
       "paths": [
-        "https://fastly.jsdelivr.net/gh/uymmer/Arachne@8d8d08f/model-gown/ArachneGown.model3.json"
+        "https://fastly.jsdelivr.net/gh/uymmer/Arachne@2fb577c/model-gown/ArachneGown.model3.json"
       ]
     },
     {
       "name": "运动装 Arachne",
       "message": "运动装 Arachne，一起动起来～",
       "paths": [
-        "https://fastly.jsdelivr.net/gh/uymmer/Arachne@c12cfc4/model-sport/ArachneSport.model3.json"
+        "https://fastly.jsdelivr.net/gh/uymmer/Arachne@13925b0/model-sport/ArachneSport.model3.json"
       ]
     }
   ],
